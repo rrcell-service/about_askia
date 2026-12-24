@@ -280,7 +280,6 @@
       <div class="music-box">
         <span>🎵 Lagu Favorit:</span>
         <button id="musicBtn" class="btn-hijau" onclick="toggleMusic()">Putar Lagu</button>
-        <!-- Ganti "lagu.mp3" dengan nama file lagu MP3 kamu -->
         <audio id="bgMusic" loop>
           <source src="audio.mp3" type="audio/mpeg" />
         </audio>
@@ -421,14 +420,14 @@
           <textarea id="isiPesan" placeholder="Kalau ada pesan lain buat aku, tulis di sini..."></textarea>
         </div>
 
-        <button type="submit" class="btn-hijau" style="width: 100%;">Kirim ke Papan Pesan</button>
+        <button type="submit" class="btn-hijau" style="width: 100%;">Kirim & Buka WhatsApp</button>
       </form>
     </section>
 
     <!-- SECTION 4: PAPAN PESAN -->
     <section id="pesan">
       <h2>Papan Pesan dari Kalian</h2>
-      <p class="subtitle">Semua jawaban yang masuk akan tampil di sini.</p>
+      <p class="subtitle">Tersimpan di browser perangkat ini, dan jawabannya juga diarahkan ke WhatsApp.</p>
       <div id="pesanList" class="pesan-list">
         <p class="empty-msg">Belum ada pesan. Jadilah yang pertama mengisi di atas!</p>
       </div>
@@ -448,14 +447,14 @@
         musicBtn.textContent = 'Putar Lagu';
       } else {
         bgMusic.play().catch(() => {
-          alert('File "lagu.mp3" belum ada di folder yang sama dengan index.html.');
+          alert('File "audio.mp3" belum ada di folder yang sama dengan index.html.');
         });
         musicBtn.textContent = 'Jeda Lagu';
       }
       isPlaying = !isPlaying;
     }
 
-    // --- 2. Fungsi Kuis 10 Pertanyaan ---
+    // --- 2. Fungsi Kuis 10 Pertanyaan + Koreksi ---
     function cekSkor() {
       const kunci = {
         q1: 'b',
@@ -470,40 +469,161 @@
         q10: 'a'
       };
 
+      const penjelasan = {
+        q1: {
+          teksOpsi: { a: 'S', b: 'M', c: 'L', d: 'XL' },
+          catatan: 'Ukuran baju aku pasnya di M.'
+        },
+        q2: {
+          teksOpsi: { a: '35 - 36', b: '37 - 38', c: '41 - 42', d: '43 ke atas' },
+          catatan: 'Ukuran sepatuku 35 - 36.'
+        },
+        q3: {
+          teksOpsi: {
+            a: 'Dibohongi atau janji diingkari',
+            b: 'Dicuekin padahal lagi penting',
+            c: 'Lapar tapi nggak ada makanan',
+            d: 'Barang dipinjam tanpa izin'
+          },
+          catatan: 'Jujur dan komitmen itu penting banget buatku.'
+        },
+        q4: {
+          teksOpsi: {
+            a: 'Ditraktir makanan/minuman favorit',
+            b: 'Jalan-jalan atau liburan bareng',
+            c: 'Dapat pujian/pesan manis',
+            d: 'Bisa santai & tidur nyenyak tanpa beban'
+          },
+          catatan: 'Waktu santai dan tidur nyenyak tanpa beban tuh juara.'
+        },
+        q5: {
+          teksOpsi: {
+            a: 'Hitam dan putih',
+            b: 'Hijau dan pink',
+            c: 'Biru dan kuning',
+            d: 'Ungu dan abu-abu'
+          },
+          catatan: 'Kombinasi hijau dan pink seperti tema halaman ini.'
+        },
+        q6: {
+          teksOpsi: {
+            a: 'Matcha / Kopi',
+            b: 'Kopi susu / es kopi',
+            c: 'Cokelat dingin/panas',
+            d: 'Air putih saja'
+          },
+          catatan: 'Pilihan paling seringnya Matcha / Kopi.'
+        },
+        q7: {
+          teksOpsi: {
+            a: 'Main HP sambil dengerin lagu',
+            b: 'Nonton film / series / drakor',
+            c: 'Tidur seharian',
+            d: 'Bikin camilan / masak'
+          },
+          catatan: 'Kalau lagi santai di rumah, paling sering tidur seharian.'
+        },
+        q8: {
+          teksOpsi: {
+            a: 'Pendiam / malu-malu dulu',
+            b: 'Langsung akrab dan banyak ngobrol',
+            c: 'cuek tapi seperlunya',
+            d: 'Ikut menyesuaikan suasana'
+          },
+          catatan: 'Awal kenalan biasanya cuek tapi seperlunya.'
+        },
+        q9: {
+          teksOpsi: {
+            a: 'Bangun pagi (morning person)',
+            b: 'Suka begadang (night owl)',
+            c: 'Tergantung ada tugas/kegiatan',
+            d: 'Dua-duanya nggak kuat, maunya tidur'
+          },
+          catatan: 'Dua-duanya nggak kuat, maunya tidur!'
+        },
+        q10: {
+          teksOpsi: {
+            a: 'Gas aja langsung berangkat!',
+            b: 'Tanya dulu ke mana dan siapa aja',
+            c: 'Mager, lebih suka direncanain',
+            d: 'Tergantung mood saat itu'
+          },
+          catatan: 'Kalau diajak dadakan, biasanya langsung gas berangkat!'
+        }
+      };
+
       let skor = 0;
       const total = Object.keys(kunci).length;
       const form = document.getElementById('quizForm');
+      const salahList = [];
 
-      for (const soal in kunci) {
-        if (form[soal].value === kunci[soal]) {
+      Object.keys(kunci).forEach((soal, index) => {
+        const jawabanUser = form[soal].value;
+        const jawabanBenar = kunci[soal];
+
+        if (jawabanUser === jawabanBenar) {
           skor++;
+        } else {
+          const info = penjelasan[soal];
+          const labelBenar = `${jawabanBenar.toUpperCase()}. ${info.teksOpsi[jawabanBenar]}`;
+          const labelUser = jawabanUser
+            ? `${jawabanUser.toUpperCase()}. ${info.teksOpsi[jawabanUser]}`
+            : 'Belum dijawab';
+
+          salahList.push({
+            nomor: index + 1,
+            labelUser,
+            labelBenar,
+            catatan: info.catatan
+          });
         }
-      }
+      });
 
       const hasilEl = document.getElementById('hasilKuis');
       hasilEl.style.display = 'block';
+      hasilEl.style.textAlign = 'left';
 
+      let ringkasan = '';
       if (skor >= 8) {
         hasilEl.style.background = '#d8f3dc';
         hasilEl.style.color = '#2d6a4f';
-        hasilEl.textContent = `Skor kamu ${skor}/${total}! Wah, kamu kenal banget sama aku!`;
+        ringkasan = `<p style="text-align:center; font-size:17px;">Skor kamu ${skor}/${total}! Wah, kamu kenal banget sama aku!</p>`;
       } else if (skor >= 4) {
         hasilEl.style.background = '#ffe5ec';
         hasilEl.style.color = '#fb6f92';
-        hasilEl.textContent = `Skor kamu ${skor}/${total}! Lumayan kenal, kapan-kapan ngobrol lebih banyak lagi yuk.`;
+        ringkasan = `<p style="text-align:center; font-size:17px;">Skor kamu ${skor}/${total}! Lumayan kenal, kapan-kapan ngobrol lebih banyak lagi yuk.</p>`;
       } else {
         hasilEl.style.background = '#f1f1f1';
         hasilEl.style.color = '#555';
-        hasilEl.textContent = `Skor kamu ${skor}/${total}! Kayaknya kita perlu kenalan lebih dekat nih.`;
+        ringkasan = `<p style="text-align:center; font-size:17px;">Skor kamu ${skor}/${total}! Kayaknya kita perlu kenalan lebih dekat nih.</p>`;
       }
+
+      if (salahList.length === 0) {
+        hasilEl.innerHTML = `${ringkasan}<p style="text-align:center; margin-top:8px; font-weight:600;">Semua jawaban kamu benar 100%! 🎉</p>`;
+        return;
+      }
+
+      const detailSalah = salahList.map(item => `
+        <div style="background:rgba(255,255,255,0.85); color:#333; padding:10px 12px; border-radius:10px; margin-top:10px; font-size:14px; font-weight:normal;">
+          <strong>Soal ${item.nomor}:</strong> Jawaban kamu <em>${escapeHtml(item.labelUser)}</em><br/>
+          <span style="color:#2d6a4f; font-weight:600;">Jawaban benar: ${escapeHtml(item.labelBenar)}</span><br/>
+          <span style="color:#666;">${escapeHtml(item.catatan)}</span>
+        </div>
+      `).join('');
+
+      hasilEl.innerHTML = `
+        ${ringkasan}
+        <div style="margin-top:14px; font-weight:600;">Koreksi yang belum tepat (${salahList.length} soal):</div>
+        ${detailSalah}
+      `;
     }
 
     // --- 3. Fungsi Form, Papan Pesan (localStorage) & WhatsApp ---
     const kesanForm = document.getElementById('kesanForm');
     const pesanList = document.getElementById('pesanList');
 
-    // Ganti dengan nomor WA kamu (format internasional tanpa + atau 0 di depan, contoh: 6281234567890)
-    const NOMOR_WA = '628xxxxxxxxxx';
+    // Nomor WA tujuan (format internasional tanpa + atau 0 di depan)
+    const NOMOR_WA = '6281326659596';
 
     function loadPesan() {
       const data = JSON.parse(localStorage.getItem('pesanAboutMeV2') || '[]');
